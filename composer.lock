@@ -774,6 +774,7 @@
                     "type": "tidelift"
                 }
             ],
+
             "time": "2026-11-17T03:22:11+00:00",
             "published-time": "2026-11-17T03:22:52+00:00"
         },
@@ -979,6 +980,7 @@
                     "type": "tidelift"
                 }
             ],
+
             "time": "2026-11-12T15:57:42+00:00",
             "published-time": "2026-11-12T15:58:42+00:00"
         },
@@ -3206,6 +3208,7 @@
                 "issues": "https://github.com/ramsey/uuid/issues",
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
+    
             "time": "2026-11-14T23:23:20+00:00",
             "published-time": "2026-11-14T23:35:39+00:00"
         },
@@ -8325,9 +8328,6 @@
         "php": "^8.1"
     },
     "platform-dev": {},
-<<<<<<< HEAD
-    "plugin-api-version": "2.9.0"
-=======
+
     "plugin-api-version": "2.11.0"
->>>>>>> 27578cd66052690d28009b1d8d7ff5fb248dd6ba
 }
