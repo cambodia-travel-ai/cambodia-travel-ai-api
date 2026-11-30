@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AIChatController;
+use App\Http\Controllers\API\TripController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\RestaurantController;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Route;
  | Authenticated User
  |--------------------------------------------------------------------------
  */
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::get('/user', function (Request $request) {
     return $request->user();
 });
 
@@ -30,10 +31,11 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
  | AI Chat Endpoints
  |--------------------------------------------------------------------------
  */
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/ai/chat', [AIChatController::class, 'store']);
     Route::get('/ai/conversations', [AIChatController::class, 'index']);
     Route::get('/ai/conversations/{id}', [AIChatController::class, 'show']);
+    Route::post('/ai/trip-planner', [TripController::class, 'store']);
 });
 
 /*
@@ -61,3 +63,13 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::put('/restaurants/{id}', [RestaurantController::class, 'update']);
     Route::delete('/restaurants/{id}', [RestaurantController::class, 'destroy']);
 // });
+
+/*
+|--------------------------------------------------------------------------
+| Trip Endpoints
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/trips', [TripController::class, 'index']);
+    Route::get('/trips/{id}', [TripController::class, 'show']);
+});
