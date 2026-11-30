@@ -12,9 +12,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            ProvinceSeeder::class,
-            CategorySeeder::class,
-            DestinationSeeder::class,
+            UsersSeeder::class,
+            ProvincesSeeder::class,
+            DestinationsSeeder::class,
+            HotelsSeeder::class,
+            RestaurantsSeeder::class,
         ]);
     }
 }

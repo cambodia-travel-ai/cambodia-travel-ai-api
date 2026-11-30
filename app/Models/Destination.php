@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Destination extends Model
 {
@@ -13,28 +12,22 @@ class Destination extends Model
     protected $fillable = [
         'province_id',
         'category_id',
-        'name',
-        'description',
+        'name_en',
+        'name_km',
+        'description_en',
+        'description_km',
         'address',
         'latitude',
         'longitude',
-        'images',
+        'entrance_fee',
+        'opening_time',
+        'closing_time',
+        'image_url',
+        'status',
     ];
 
-    protected $casts = [
-        'images' => 'array',
-        'latitude' => 'float',
-        'longitude' => 'float',
-    ];
-
-    public function province(): BelongsTo
+    public function province()
     {
         return $this->belongsTo(Province::class);
     }
-
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(Category::class);
-    }
-
 }

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Chat Execution Flow — Cambodia Travel AI API</title>
+<style>
+:root{--bg:#0b1020;--panel:#131a30;--line:#26324f;--txt:#e8edf7;--muted:#9fb0cf;--cyan:#39d3ff;--green:#39ff9e;--amber:#ffc857;--red:#ff6b7a;--violet:#b58cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#111a33,#0b1020)}
+h1{margin:0;font-size:20px;color:var(--cyan)}
+h2{font-size:16px;color:var(--cyan);margin:0 0 10px}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:6px;border:1px solid}
+.b-real{color:var(--green);border-color:var(--green)}
+.b-missing{color:var(--red);border-color:var(--red)}
+.b-partial{color:var(--amber);border-color:var(--amber)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--line);background:#0e1428}
+button,select{background:#1b2542;color:var(--txt);border:1px solid var(--line);padding:6px 12px;border-radius:6px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button.primary{background:#0d5f75;border-color:var(--cyan)}
+.counter{margin-left:auto;color:var(--amber)}
+.status{color:var(--green);min-width:70px}
+.progress{height:3px;background:#1b2542}
+.progress div{height:100%;background:var(--cyan);width:0;transition:width .3s}
+main{padding:16px 24px;max-width:1500px;margin:auto}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+svg{width:100%;height:auto;display:block}
+.node rect{fill:#17203a;stroke:#334266;stroke-width:1.5;rx:8}
+.node text{fill:var(--txt);font-size:12px;text-anchor:middle;pointer-events:none}
+.node .small{font-size:10px;fill:var(--muted)}
+.node.done rect{stroke:var(--green);fill:#14283a}
+.node.active rect{stroke:var(--cyan);stroke-width:3;fill:#16405c;filter:drop-shadow(0 0 8px var(--cyan))}
+.node.missing rect{stroke:var(--red);stroke-dasharray:5 4;fill:#2a1724}
+.node.active.missing rect{stroke:var(--amber);fill:#3a2a17}
+.node.clickable{cursor:pointer}
+.flow-path{fill:none;stroke:var(--cyan);stroke-width:2;stroke-dasharray:5 5;opacity:.85}
+.particle{fill:var(--amber);filter:drop-shadow(0 0 6px var(--amber))}
+.arrowhead{fill:var(--cyan)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:6px 10px;color:var(--muted);font-size:11px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.panels{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:360px;overflow:auto;max-height:520px}
+.panel h3{margin:0 0 8px;font-size:13px;color:var(--violet)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:11.5px;line-height:1.5}
+.code-line{display:block;padding:0 6px;border-left:2px solid transparent}
+.code-line.hot{background:#1c3a4d;border-left-color:var(--cyan)}
+.ln{color:#5f7196;display:inline-block;width:32px;user-select:none}
+.teach h4{margin:12px 0 2px;color:var(--green);font-size:12px}
+.teach p{margin:0;color:#cbd6ea;font-size:12px}
+.khmer{color:var(--amber)}
+.io{background:#0c1226;border:1px dashed var(--line);padding:6px;border-radius:6px;margin-top:6px;font-size:11px}
+section.block{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+th{color:var(--cyan);background:#101730}
+.err{color:var(--amber)}
+.ok{color:var(--green)}
+.no{color:var(--red)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--cyan);border-radius:10px;padding:16px;width:min(860px,92vw);max-height:86vh;overflow:auto}
+.close{float:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.box{border:1px solid var(--cyan);padding:8px 12px;border-radius:8px;background:#10243a}
+@media(max-width:1100px){.panels{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>AI Chat Execution Flow <span class="badge b-real">REAL CODE</span><span class="badge b-missing">MISSING COMPONENTS</span></h1>
+<div class="sub">Cambodia Travel AI API — Laravel 10 + Google Gemini. Generated from actual source files. Open this file in a browser.</div>
+</header>
+<div class="controls">
+<button id="play" class="primary" title="Play animation (or press Space)">Play</button><button id="pause" title="Pause">Pause</button><button id="prev">Previous</button><button id="next">Next</button><button id="reset">Reset</button>
+<select id="speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+<span id="status" class="status">Paused</span>
+<span id="counter" class="counter">Step 1 / 19</span>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<main>
+<div class="diagram">
+<svg id="flow" viewBox="0 0 1060 580" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="head" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" class="arrowhead"/></marker></defs>
+<g id="arrows"><path id="activePath" class="flow-path" marker-end="url(#head)"/><circle id="particle" class="particle" r="5" cx="-20" cy="-20"/></g>
+<g id="nodes"></g>
+</svg>
+<div class="legend"><span><i style="background:#16405c"></i>Active</span><span><i style="background:#14283a"></i>Done</span><span><i style="background:#2a1724;border:1px dashed #ff6b7a"></i>Missing / not applied</span><span>Click any node to view its real source code</span></div>
+</div>
+<div class="panels">
+<div class="panel"><h3>Code Panel — <span id="file"></span></h3><pre id="code"></pre></div>
+<div class="panel teach"><h3>Explanation Panel — <span id="stepTitle"></span></h3><div id="explain"></div></div>
+<div class="panel"><h3>Request / Response JSON Viewer</h3><div class="io">REQUEST<br><pre id="reqJson"></pre></div><div class="io">RESPONSE / OUTPUT<br><pre id="resJson"></pre></div></div>
+</div>
+
+<section class="block">
+<h2>1. Complete System Architecture (verified against source)</h2>
+<table><tr><th>Layer</th><th>Component in your repo</th><th>Status</th></tr>
+<tr><td>Client</td><td>No React / Flutter source in this repository. Only Laravel's default <code>package.json</code> + Vite config.</td><td class="no">MISSING</td></tr>
+<tr><td>Transport</td><td>JSON POST to <code>/api/ai/chat</code> — <code>routes/api.php:34</code></td><td class="ok">REAL</td></tr>
+<tr><td>Middleware</td><td><code>throttle:60,1</code> only. <code>auth:sanctum</code> is NOT on AI routes (only on <code>/user</code> at line 24).</td><td class="err">PARTIAL</td></tr>
+<tr><td>Validation</td><td><code>App\Http\Requests\ChatRequest</code> (message + optional conversation_id ownership check)</td><td class="ok">REAL</td></tr>
+<tr><td>Controller</td><td><code>AIChatController::store / index / show</code></td><td class="ok">REAL</td></tr>
+<tr><td>Models</td><td><code>ChatConversation</code> hasMany <code>ChatMessage</code>; <code>ChatMessage</code> belongsTo <code>ChatConversation</code></td><td class="ok">REAL</td></tr>
+<tr><td>Service</td><td><code>AIService::generateText()</code> always constructs <code>new GeminiService()</code>; <code>availableProviders()</code> is never called.</td><td class="err">PARTIAL</td></tr>
+<tr><td>AI Provider</td><td><code>GeminiService</code> → <code>generativelanguage.googleapis.com/v1beta/models/{model}:generateContent</code></td><td class="ok">REAL</td></tr>
+<tr><td>Storage</td><td>MySQL tables <code>chat_conversations</code> → <code>chat_messages</code> with cascade FK</td><td class="ok">REAL</td></tr>
+<tr><td>Error layer</td><td><code>Handler::unauthenticated()</code> returns JSON 401 (unused by AI routes); controller catches RuntimeException / InvalidArgumentException</td><td class="err">PARTIAL</td></tr>
+</table>
+</section>
+
+<section class="block">
+<h2>2. Database Relationship (from actual migrations)</h2>
+<div class="rel"><span class="box"><b>users</b><br>PK: id</span><span>─── 1 : many ───▶</span><span class="box"><b>chat_conversations</b><br>PK: id<br>FK: user_id → users.id (cascade)<br>title nullable</span><span>─── 1 : many ───▶</span><span class="box"><b>chat_messages</b><br>PK: id<br>FK: conversation_id → chat_conversations.id (cascade)<br>role: 'user' | 'assistant'<br>message: text</span></div>
+<div class="grid2" style="margin-top:12px">
+<div><b>Eloquent (ChatConversation.php:27)</b><pre>$this->hasMany(ChatMessage::class)->orderBy('created_at', 'asc');</pre><b>user()</b><pre>$this->belongsTo(User::class);</pre></div>
+<div><b>Eloquent (ChatMessage.php:24)</b><pre>$this->belongsTo(ChatConversation::class);</pre><b>Actual insert order in store()</b><pre>Conversation::create(...)  // line 78
+ChatMessage::create([...role =&gt; 'user'])      // line 86
+ChatMessage::create([...role =&gt; 'assistant'])  // line 93</pre></div>
+</div>
+<p class="err">Note: <code>chat_conversations.user_id</code> is NOT NULL in the migration, but <code>ChatRequest</code> checks <code>whereNull('user_id')</code> for guests — guest conversations can never exist. The controller correctly skips all DB writes for guests (lines 68–74).</p>
+<p class="err">Note: <code>ConversationResource</code> exposes <code>last_message</code>, but no such column/accessor exists in the model or migration — it is always <code>null</code>.</p>
+</section>
+
+<section class="block">
+<h2>3. Gemini Communication (real request/response)</h2>
+<table><tr><th>Stage</th><th>Actual code</th><th>Detail</th></tr>
+<tr><td>Key load</td><td><code>GeminiService.php:25</code></td><td><code>config('services.gemini.key')</code> ← <code>env('GEMINI_API_KEY')</code> in <code>config/services.php:35</code></td></tr>
+<tr><td>Config load</td><td><code>GeminiService.php:26–30</code></td><td>model, timeout, retries, maxOutputTokens, temperature</td></tr>
+<tr><td>Payload</td><td><code>buildPayload() :83</code></td><td>optional system-instruction part, history parts (assistant→model), final user part, generationConfig</td></tr>
+<tr><td>HTTP</td><td><code>generateText() :55–63</code></td><td><code>Http::withHeaders(['x-goog-api-key' =&gt; ...])-&gt;timeout()-&gt;post(url, payload)</code></td></tr>
+<tr><td>Retries</td><td><code>:49–77</code></td><td>loop up to <code>AI_RETRIES</code> with <code>sleep(min(2*attempts,10))</code>; <code>isRetryable()</code> only reacts to exception classes/messages — failed responses don't throw unless <code>-&gt;throw()</code> is used</td></tr>
+<tr><td>Parse</td><td><code>processResponse() :129</code></td><td>HTTP status → <code>handleHttpError()</code>; JSON validity; <code>error</code> key → <code>handleGeminiError()</code>; <code>candidates[0].content.parts[0].text</code>; SAFETY / MAX_OUTPUT_TOKENS checks</td></tr>
+<tr><td>System instruction</td><td><code>AIChatController.php:63</code></td><td>Passes <code>null</code> explicitly — no travel-persona prompt exists in the real flow</td></tr>
+</table>
+<p class="err">Security note: the key is sent BOTH as <code>x-goog-api-key</code> header and in the URL query <code>?key={$this-&gt;apiKey}</code> (line 61) — query keys often end up in logs/proxies.</p>
+</section>
+
+<section class="block">
+<h2>4. Error Handling — click a row to jump to that step</h2>
+<table><tr><th>Scenario</th><th>What your code actually does</th><th>Coverage</th></tr>
+<tr><td>Authentication fails</td><td>AI routes have no <code>auth:sanctum</code>, so <code>Handler::unauthenticated()</code> JSON 401 never fires here. Controller uses <code>auth()-&gt;check()</code> to choose guest mode.</td><td class="no">NOT APPLIED</td></tr>
+<tr><td>Validation fails</td><td><code>ChatRequest</code> returns Laravel's standard 422 with custom <code>messages()</code>.</td><td class="ok">REAL</td></tr>
+<tr><td>Missing API key</td><td><code>GeminiService.php:38</code> throws <code>RuntimeException</code>; controller catches it → JSON 500 <code>AI_SERVICE_ERROR</code>.</td><td class="ok">REAL</td></tr>
+<tr><td>Gemini 400 / 401 / 403 / 429 / 5xx</td><td><code>handleHttpError()</code> / <code>handleGeminiError()</code> throw; controller catches <code>RuntimeException</code> → generic 500 (real cause only in log).</td><td class="err">PARTIAL</td></tr>
+<tr><td>Gemini timeout / network loss</td><td>Guzzle <code>ConnectException</code> is checked in <code>isRetryable()</code>, but the controller only catches <code>RuntimeException</code> and <code>InvalidArgumentException</code> — a connection exception escapes the controller.</td><td class="no">MISSING</td></tr>
+<tr><td>Database failure</td><td>No <code>try/catch</code> around <code>ChatConversation::create()</code> or <code>ChatMessage::create()</code>; no DB transaction. Laravel's global handler produces the response.</td><td class="no">MISSING</td></tr>
+</table>
+</section>
+
+<section class="block">
+<h2>5. Verified test status</h2>
+<p><code>php artisan test --filter=GeminiServiceTest</code> → <b>3 passed, 3 failed</b>. The three failures come from <code>Http::fake()</code> returning an empty body while <code>processResponse()</code> calls <code>json_last_error()</code> at line 137 → "Invalid JSON response from Gemini API". The tests also call <code>$this-&gt;stringContains(...)</code> instead of <code>assertStringContainsString(...)</code>.</p>
+<p><code>tests/Feature/API/ChatTest.php</code> only checks that routes return 200 / make requests — no assertion on the AI response, DB writes, or error responses.</p>
+</section>
+
+<section class="block">
+<h2>6. Architectural weaknesses &amp; improvements</h2>
+<table><tr><th>#</th><th>Weakness (evidence)</th><th>Suggestion</th></tr>
+<tr><td>1</td><td>AI routes are public; only IP throttle (<code>routes/api.php:33</code>). Anyone can spend your Gemini quota.</td><td>Apply <code>auth:sanctum</code> or a dedicated API-key guard; throttle per user.</td></tr>
+<tr><td>2</td><td><code>AIService</code> hard-codes <code>new GeminiService()</code>; <code>availableProviders()</code> unused; <code>AI_PROVIDER</code> has no effect.</td><td>Bind via service container / factory using <code>config('ai.provider')</code>.</td></tr>
+<tr><td>3</td><td>No system instruction in the real call (<code>null</code> at controller line 63).</td><td>Define a server-side persona prompt in <code>config/ai.php</code>.</td></tr>
+<tr><td>4</td><td>Credential duplicated in URL query string (<code>GeminiService.php:61</code>).</td><td>Use the header only; rotate the key that appears in <code>agent.md:182</code>.</td></tr>
+<tr><td>5</td><td>Retry logic never triggers for HTTP failures because <code>Http::post()</code> doesn't throw by default.</td><td>Use <code>-&gt;throw()</code> or check <code>$response-&gt;status()</code> and retry on 429/5xx; prefer Laravel's <code>Retry::</code>/queue jobs.</td></tr>
+<tr><td>6</td><td><code>sleep()</code> blocks a PHP-FPM worker for up to 10s per retry.</td><td>Move Gemini calls to a queued job, or use async/streaming.</td></tr>
+<tr><td>7</td><td>Conversation created only AFTER a successful AI reply; failed replies leave no record. No transaction across the 3 writes.</td><td>Persist the user message first, wrap writes in <code>DB::transaction()</code>, add a <code>failed</code> state.</td></tr>
+<tr><td>8</td><td>Unbounded history is loaded and sent on every request (controller lines 41–53).</td><td>Limit to the last N messages / token budget.</td></tr>
+<tr><td>9</td><td><code>ConversationResource</code> leaks <code>user_id</code>; <code>last_message</code> is always null; <code>ChatMessageResource</code> is never used.</td><td>Use the resource explicitly and add an accessor for <code>last_message</code>.</td></tr>
+<tr><td>10</td><td>Guest branch discards conversation continuity but still accepts <code>conversation_id</code> validation with an impossible <code>whereNull('user_id')</code>.</td><td>Remove guest conversation_id support or make <code>user_id</code> nullable.</td></tr>
+<tr><td>11</td><td>Unit tests fail and assert with the wrong PHPUnit method.</td><td>Fix <code>Http::fake()</code> response shape and use <code>assertStringContainsString()</code>.</td></tr>
+<tr><td>12</td><td>Unused/invalid imports in <code>GeminiService.php</code> (<code>JsonException</code>, <code>PoolException</code>, <code>Illuminate\Http\Exception\ConnectException</code>) and <code>InjectionName</code> in <code>AIService.php</code>.</td><td>Remove them; run Pint/Larastan.</td></tr>
+</table>
+</section>
+</main>
+<div class="modal" id="modal"><div class="modal-box"><button class="close" id="close">Close</button><div id="modalBody"></div></div></div>
+<script>
+const N=[
+{id:'user',t:'User',s:'types a message',x:20,y:24},
+{id:'react',t:'React Frontend',s:'NOT IN THIS REPO',x:228,y:24,missing:1},
+{id:'http',t:'HTTP Request',s:'JSON POST /api/ai/chat',x:436,y:24},
+{id:'route',t:'Laravel API Route',s:'routes/api.php:33',x:644,y:24},
+{id:'auth',t:'Auth Middleware',s:'NOT APPLIED',x:852,y:24,missing:1},
+{id:'request',t:'ChatRequest',s:'FormRequest validation',x:852,y:170},
+{id:'controller',t:'AIChatController',s:'store()',x:644,y:170},
+{id:'conversation',t:'ChatConversation',s:'Eloquent Model',x:436,y:170},
+{id:'message',t:'ChatMessage',s:'Eloquent Model',x:228,y:170},
+{id:'database',t:'Database',s:'MySQL',x:20,y:170},
+{id:'aiservice',t:'AIService',s:'generateText()',x:20,y:316},
+{id:'geminiservice',t:'GeminiService',s:'buildPayload()',x:228,y:316},
+{id:'gemini',t:'Google Gemini API',s:'generateContent',x:436,y:316},
+{id:'response',t:'HTTP JSON Response',s:'ai_response',x:644,y:316},
+{id:'display',t:'React Displays',s:'NOT IN THIS REPO',x:852,y:316,missing:1},
+{id:'handler',t:'Handler / Errors',s:'401 / 422 / 500',x:436,y:462,partial:1}
+];
+const C={
+route:"Route::middleware('throttle:60,1')->group(function () {\n    Route::post('/ai/chat', [AIChatController::class, 'store']);\n    Route::get('/ai/conversations', [AIChatController::class, 'index']);\n    Route::get('/ai/conversations/{id}', [AIChatController::class, 'show']);\n});",
+auth:"// routes/api.php:24 — the ONLY auth:sanctum route\nRoute::middleware('auth:sanctum')->get('/user', function (Request $request) {\n    return $request->user();\n});\n\n// app/Exceptions/Handler.php:55\nprotected function unauthenticated($request, AuthenticationException $exception)\n{\n    return new JsonResponse(['error' => 'Unauthenticated.'], 401);\n}",
+request:"public function authorize(): bool\n{\n    return true;\n}\n\npublic function rules(): array\n{\n    $rules = ['message' => ['required', 'string', 'min:1', 'max:1000']];\n    if ($this->conversation_id) {\n        $userId = auth()->check() ? auth()->id() : null;\n        $rules['conversation_id'] = [\n            'required',\n            Rule::exists('chat_conversations', 'id')->where(function ($query) use ($userId) {\n                if ($userId) { $query->where('user_id', $userId); }\n                else { $query->whereNull('user_id'); }\n            }),\n        ];\n    }\n    return $rules;\n}",
+controller:"public function store(ChatRequest $request): JsonResponse\n{\n    $validated = $request->validated();\n    $conversationId = $validated['conversation_id'] ?? null;\n    $isAuthenticated = auth()->check();\n    $history = [];\n    if ($isAuthenticated && $conversationId !== null) {\n        $conversation = ChatConversation::where('id', $conversationId)\n            ->where('user_id', auth()->id())->with('messages')->first();\n        if ($conversation) {\n            foreach ($conversation->messages as $msg) {\n                $history[] = ['role' => $msg['role'], 'message' => $msg['message']];\n            }\n        }\n    }\n    try {\n        $aiResponse = $this->ai->generateText(\n            $validated['message'],\n            null,\n            array_map(fn($m) => ['role' => $m['role'], 'message' => $m['message']], $history)\n        );\n        if (! $isAuthenticated) {\n            return response()->json([\n                'conversation_id' => $conversationId,\n                'user_message' => $validated['message'],\n                'ai_response' => $aiResponse,\n            ]);\n        }\n        if ($conversationId === null) {\n            $conversation = ChatConversation::create([\n                'user_id' => auth()->id(),\n                'title' => Str::limit($validated['message'], 50),\n            ]);\n            $conversationId = $conversation->id;\n        }\n        ChatMessage::create(['conversation_id' => $conversationId,\n            'role' => 'user', 'message' => $validated['message']]);\n        ChatMessage::create(['conversation_id' => $conversationId,\n            'role' => 'assistant', 'message' => $aiResponse]);\n        return response()->json([\n            'conversation_id' => $conversationId,\n            'user_message' => $validated['message'],\n            'ai_response' => $aiResponse,\n        ]);\n    } catch (\\RuntimeException $e) {\n        \\Log::error('Gemini AI error: ' . $e->getMessage());\n        return response()->json(['error' => 'Unable to generate AI response at this time. Please try again.',\n            'code' => 'AI_SERVICE_ERROR'], 500);\n    } catch (\\InvalidArgumentException $e) {\n        return response()->json(['error' => $e->getMessage(), 'code' => 'INVALID_PROMPT'], 422);\n    }\n}",
+conversation:"// app/Models/ChatConversation.php\nprotected $fillable = ['user_id', 'title'];\npublic function user() { return $this->belongsTo(User::class); }\npublic function messages(): HasMany\n{\n    return $this->hasMany(ChatMessage::class)->orderBy('created_at', 'asc');\n}\n\n// migration\n$table->id();\n$table->unsignedBigInteger('user_id');\n$table->string('title')->nullable();\n$table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');",
+message:"// app/Models/ChatMessage.php\nprotected $fillable = ['conversation_id', 'role', 'message'];\npublic function conversation(): BelongsTo\n{\n    return $this->belongsTo(ChatConversation::class);\n}\n\n// migration\n$table->id();\n$table->unsignedBigInteger('conversation_id');\n$table->string('role');\n$table->text('message');\n$table->foreign('conversation_id')->references('id')->on('chat_conversations')->onDelete('cascade');",
+database:"CREATE TABLE chat_conversations (\n  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  user_id BIGINT UNSIGNED NOT NULL,\n  title VARCHAR(255) NULL,\n  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\n);\nCREATE TABLE chat_messages (\n  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  conversation_id BIGINT UNSIGNED NOT NULL,\n  role VARCHAR(255),\n  message TEXT,\n  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,\n  FOREIGN KEY (conversation_id) REFERENCES chat_conversations(id) ON DELETE CASCADE\n);",
+aiservice:"// app/Services/AI/AIService.php\npublic function __construct()\n{\n    $this->gemini = new GeminiService();\n}\n\npublic function generateText(string $prompt, ?string $systemInstruction = null, array $history = []): string\n{\n    return $this->gemini->generateText($prompt, $systemInstruction, $history);\n}\n\npublic function availableProviders(): array\n{\n    return ['gemini' => config('ai.provider', 'gemini')];\n}",
+geminiservice:"// GeminiService.php:23\npublic function __construct()\n{\n    $this->apiKey = config('services.gemini.key');\n    $this->model = config('services.gemini.model');\n    $this->timeout = config('ai.timeout', 30);\n    $this->retries = config('ai.retries', 3);\n    $this->maxOutputTokens = config('ai.max_output_tokens', 2048);\n    $this->temperature = config('ai.temperature', 0.7);\n}\n\n// GeminiService.php:83\nprotected function buildPayload(string $prompt, ?string $systemInstruction, array $history): array\n{\n    $parts = [];\n    if ($systemInstruction) { $parts[] = ['text' => $systemInstruction]; }\n    foreach ($history as $message) {\n        $role = $message['role'] ?? 'user';\n        $content = $message['message'] ?? '';\n        if (empty(trim($content))) { continue; }\n        $geminiRole = $role === 'assistant' ? 'model' : 'user';\n        $parts[] = ['role' => $geminiRole, 'parts' => [['text' => $content]]];\n    }\n    $parts[] = ['role' => 'user', 'parts' => [['text' => $prompt]]];\n    return ['contents' => $parts, 'generationConfig' => [\n        'temperature' => $this->temperature,\n        'maxOutputTokens' => $this->maxOutputTokens,\n        'topP' => 1, 'topK' => 1,\n    ]];\n}",
+gemini_api:"// GeminiService.php:53–65\n$payload = $this->buildPayload($prompt, $systemInstruction, $history);\n$response = Http::withHeaders([\n    'x-goog-api-key' => $this->apiKey,\n    'Content-Type' => 'application/json',\n])\n    ->timeout($this->timeout)\n    ->post(\n        \"https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent?key={$this->apiKey}\",\n        $payload\n    );\nreturn $this->processResponse($response);",
+parse:"// GeminiService.php:129\nif ($response->failed()) { $this->handleHttpError($response); }\n$data = $response->json();\nif (json_last_error() !== JSON_ERROR_NONE) {\n    throw new \\RuntimeException('Invalid JSON response from Gemini API');\n}\nif (isset($data['error'])) { $this->handleGeminiError($data['error']['code'] ?? 0,\n    $data['error']['message'] ?? 'Unknown Gemini API error'); }\n$candidate = $data['candidates'][0];\nif (($candidate['finishReason'] ?? '') === 'SAFETY') {\n    throw new \\RuntimeException('Gemini response was blocked by safety filter');\n}\nreturn $candidate['content']['parts'][0]['text'];",
+response:"return response()->json([\n    'conversation_id' => $conversationId,\n    'user_message' => $validated['message'],\n    'ai_response' => $aiResponse,\n]);",
+handler:"// app/Exceptions/Handler.php:55\nprotected function unauthenticated($request, AuthenticationException $exception)\n{\n    return new JsonResponse(['error' => 'Unauthenticated.'], 401);\n}\n\n// app/Http/Middleware/Authenticate.php:13\nprotected function redirectTo(Request $request): ?string\n{\n    return null;\n}",
+resources:"// ConversationResource.php\nreturn ['id' => $this->id, 'user_id' => $this->user_id,\n    'title' => $this->title, 'last_message' => $this->last_message ?? null,\n    'updated_at' => $this->updated_at->toISOString(),\n    'messages' => $this->whenLoaded('messages')];\n\n// ChatMessageResource.php (defined but never used in controller)\nreturn ['id' => $this->id, 'role' => $this->role,\n    'message' => $this->message,\n    'created_at' => $this->created_at->toISOString()];"
+};
+const S=[
+{id:'user',l:'A. User types a message',st:'missing',from:['user','react'],file:'Frontend source (not in this repo)',code:'// No React/Flutter source exists here.\n// Laravel package.json only contains Vite + Axios scaffolding.\n// The app would POST JSON to /api/ai/chat.',io:{in:"User text, e.g. \"Where can I see Angkor Wat?\"",out:"JavaScript state: { message: '...' }"},big:'The journey starts outside Laravel: a human types text into a client app.',ana:'Like handing a question to a receptionist who will carry it to the back office.',det:'This repository is API-only. The request payload shape is defined by ChatRequest, not by a frontend file here.',kh:'អ្នកប្រើវាយសារ។ គ្មានកូដ React នៅក្នុង repository នេះទេ។',next:'The client sends an HTTP POST with JSON.',mist:'Do not assume a React component exists — verify with a file search first.'},
+{id:'frontend',l:'B. Frontend sends HTTP POST',st:'missing',from:['react','http'],file:'Expected client (not implemented here)',code:'POST /api/ai/chat\nContent-Type: application/json\nAuthorization: Bearer <token>   // optional: guest mode is allowed\n\n{ "message": "Where can I see Angkor Wat?" }',io:{in:'Typed text',out:'HTTP POST + JSON body'},big:'Text becomes a network request that Laravel can understand.',ana:'Putting your question in an envelope and writing the address on it.',det:'The route exists (routes/api.php:34) but the sender is outside this repo. No auth header is required because the route group has no auth:sanctum.',kh:'ផ្ញើសារជា JSON ទៅ Laravel។',next:'Laravel matches the URL to a route.',mist:'Assuming Authorization is mandatory — here it is optional.'},
+{id:'route',l:'C. Laravel receives request via route',st:'real',from:['http','route'],file:'routes/api.php:33–37',code:C.route,hot:[1,2],io:{in:'POST /api/ai/chat',out:'Dispatch to AIChatController@store'},big:'The router is the front door: it maps a URL+verb to one controller method.',ana:'A receptionist checking which desk should handle your envelope.',det:'The whole AI group is wrapped only by throttle:60,1 — 60 requests per minute. The api middleware group also applies ThrottleRequests:api and SubstituteBindings (Kernel.php:41–45).',kh:'Laravel ទទួល Request ហើយផ្ញើទៅ Controller។',next:'Middleware runs before the controller.',mist:'Thinking auth:sanctum protects these endpoints — it does not.'},
+{id:'auth',l:'D. Auth middleware check',st:'missing',from:['route','auth'],file:'app/Exceptions/Handler.php:55 + app/Http/Middleware/Authenticate.php:13',code:C.auth,io:{in:'Request headers (optional Bearer token)',out:'Handler 401 JSON only if an auth:sanctum route fails — not used here'},big:'Normally middleware answers "who are you?" before business logic runs.',ana:'A security guard asking for your badge at the door.',det:'AI routes have NO auth middleware. Authentication is checked manually later by auth()->check() in AIChatController.php:36. Handler::unauthenticated() and redirectTo() exist but never fire for /api/ai/chat.',kh:'គ្មាន Auth Middleware លើ AI routes។ ការពិនិត្យធ្វើនៅក្នុង Controller។',next:'ChatRequest validation runs.',mist:'Claiming a 401 is produced for unauthenticated AI calls — it is not.'},
+{id:'validation',l:'E. ChatRequest validates data',st:'real',from:['auth','request'],file:'app/Http/Requests/ChatRequest.php:10–47',code:C.request,hot:[8,10,12,13,14,15,16,17],io:{in:'Raw JSON body',out:'$request->validated() => ["message" => "..."]'},big:'FormRequest is the gatekeeper that rejects malformed data before the controller.',ana:'Weighing a parcel before accepting it; oversized or empty parcels are refused.',det:'message must be required, string, 1–1000 chars. If conversation_id is provided it must exist in chat_conversations and belong to the current user (or be null-user for guests — impossible because user_id is NOT NULL). authorize() always returns true.',kh:'ពិនិត្យ message: ត្រូវតែមាន អត្ថបទ ១–១០០០ តួអក្សរ។',next:'Validated data arrives in AIChatController::store().',mist:'Forgetting that authorize() === true means no policy protection here.'},
+{id:'controller',l:'F. AIChatController processes message',st:'real',from:['request','controller'],file:'app/Http/Controllers/API/AIChatController.php:31–119',code:C.controller,hot:[1,2,3,4,5],io:{in:'$validated array',out:'Conversation id, AI text, JSON response'},big:'The controller is the orchestra conductor: it decides what happens and in which order.',ana:'A chef reading the order ticket and coordinating the kitchen.',det:'It reads conversation_id, checks auth()->check(), prepares $history, calls the AI service, then (only for authenticated users) writes to the database and returns JSON. RuntimeException → 500 AI_SERVICE_ERROR; InvalidArgumentException → 422 INVALID_PROMPT.',kh:'Controller គ្រប់គ្រងលំដាប់ជំហានទាំងអស់។',next:'If authenticated with a conversation id, history is loaded.',mist:'Assuming the controller authenticates users — it only checks a boolean.'},
+{id:'read',l:'G. Retrieve conversation history',st:'real',from:['controller','conversation'],file:'AIChatController.php:39–54 + ChatConversation.php:27',code:C.conversation,hot:[1,2,3,4,5,6,7,8,9],io:{in:'conversation_id + auth()->id()',out:'[{"role":"user","message":"..."},{"role":"assistant","message":"..."}]'},big:'Previous messages give the AI memory of this conversation.',ana:'Handing the AI the earlier pages of the same chat notebook.',det:'Only runs when $isAuthenticated && $conversationId !== null. The query verifies user_id ownership and eager-loads messages. messages() orders by created_at asc. No limit is applied — long chats grow unbounded.',kh:'ទាញយកប្រវត្តិសន្ទនាពី Database ប្រើជា context។',next:'Database executes the SELECT.',mist:'Loading all history without a limit can exceed the model context/token budget.'},
+{id:'dbread',l:'G2. Database SELECT history',st:'real',from:['conversation','database'],file:'database/migrations/2026_11_19_045600 + 045601',code:C.database,io:{in:'SELECT * FROM chat_messages WHERE conversation_id = ? ORDER BY created_at ASC',out:'Rows: role + message'},big:'SQL returns the stored rows that Eloquent turns into models.',ana:'Fetching pages from the filing cabinet.',det:'Foreign key conversation_id connects each message to its conversation. Cascade delete keeps the cabinet clean.',kh:'Database ត្រឡប់ប្រវត្តិសារ។',next:'History flows back to the controller, then into AIService.'},
+{id:'back',l:'G3. History returns to controller',st:'real',from:['database','controller'],file:'AIChatController.php:46–53',code:C.controller,hot:[9,10,11,12,13,14],io:{in:'Eloquent ChatMessage collection',out:'$history array of role/message pairs'},big:'Model objects are flattened into the simple array the AI service expects.',ana:'Copying notebook pages onto a single index card.',det:'A foreach loop builds $history. The current prompt is NOT added here — buildPayload() appends it as the final user message.',kh:'បំលែងប្រវត្តិទៅជា array សម្រាប់ AI។',next:'AIService::generateText() is called.'},
+{id:'aiservice',l:'I. AIService delegation',st:'partial',from:['controller','aiservice'],file:'app/Services/AI/AIService.php:12–30',code:C.aiservice,hot:[2,3,4,7,8,9],io:{in:'prompt, systemInstruction = null, history',out:'Delegates to GeminiService::generateText()'},big:'AIService is meant to be a switchboard for AI providers.',ana:'A hotel concierge who normally calls one specific translator.',det:'Reality: the constructor hard-codes new GeminiService(). availableProviders() exists but is never called, and AI_PROVIDER in .env has no runtime effect. So "determines provider" is NOT happening.',kh:'AIService ហៅ GeminiService ជានិច្ច។ វាមិនជ្រើស provider ទេ។',next:'GeminiService builds the payload.',mist:'Do not claim OpenAI fallback exists — config/ai.php only says it may be added later.'},
+{id:'payload',l:'J1. GeminiService builds payload',st:'real',from:['aiservice','geminiservice'],file:'app/Services/AI/GeminiService.php:23–127',code:C.geminiservice,hot:[2,3,4,5,6,7,8,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44],io:{in:'prompt + null system instruction + history',out:'contents[] with conversation parts + generationConfig'},big:'The payload is the exact shape Gemini expects: a list of content parts.',ana:'Arranging your question and earlier pages in the order Gemini reads them.',det:'Assistant roles become "model". An empty text part is skipped. generationConfig uses temperature 0.7, maxOutputTokens 2048, topP 1, topK 1. The current prompt is appended last with role=user.',kh:'បង្កើត payload: ប្រវត្តិ + សារថ្មី ទៅជា contents។',next:'HTTP POST is sent with the API key.',mist:'System instruction is added as a role-less part inside contents, not via Gemini\'s dedicated systemInstruction field.'},
+{id:'apicall',l:'J2. HTTP POST to Google Gemini',st:'real',from:['geminiservice','gemini'],file:'app/Services/AI/GeminiService.php:38–65',code:C.gemini_api,hot:[2,3,4,5,6,7,8,9,10,11,12],io:{in:'payload + API key + timeout 30s',out:'Illuminate\\Http\\Client\\Response'},big:'Laravel calls Gemini over HTTPS using its HTTP client.',ana:'Phoning the translator and reading them the prepared notes.',det:'Guard: empty key throws RuntimeException, blank prompt throws InvalidArgumentException. Key is sent in the x-goog-api-key header AND in the URL. Up to AI_RETRIES attempts with 2,4,6… second sleep between failures — but retries only trigger when an exception is thrown.',kh:'ផ្ញើ HTTP POST ទៅ Gemini ជាមួយ key។',next:'Gemini processes the prompt externally.'},
+{id:'gemini',l:'K. Gemini generates a response',st:'real',from:['gemini','geminiservice'],file:'External service (Google)',code:'// External API — no source file in this project.\n// Endpoint called:\n// https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent\n// Model name comes from GEMINI_MODEL in .env',io:{in:'contents[] + generationConfig',out:'{"candidates":[{"content":{"parts":[{"text":"..."}]},"finishReason":"STOP"}]}'},big:'Gemini reads the conversation and writes the next answer.',ana:'The translator thinks, then speaks the reply.',det:'This step is outside Laravel. It may block the reply with SAFETY or hit MAX_OUTPUT_TOKENS — both are checked later in processResponse().',kh:'Gemini បង្កើតចម្លើយ។',next:'Laravel parses the returned JSON.'},
+{id:'parse',l:'L. Laravel receives & parses AI response',st:'real',from:['geminiservice','controller'],file:'app/Services/AI/GeminiService.php:129–175',code:C.parse,hot:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],io:{in:'HTTP Response object',out:'Plain string: the AI text'},big:'Raw HTTP JSON becomes one clean string the controller can store.',ana:'Unwrapping the parcel and taking out just the letter.',det:'Checks HTTP failure, JSON validity, API error object, no candidates, SAFETY / MAX_OUTPUT_TOKENS finish reasons, missing or empty text. Failure messages are turned into exceptions the controller can catch.',kh:'យក text ពី candidates[0] ហើយពិនិត្យ error។',next:'Controller stores messages (authenticated users only).'},
+{id:'create',l:'M1. Create ChatConversation (if new)',st:'real',from:['controller','conversation'],file:'AIChatController.php:76–83',code:C.controller,hot:[30,31,32,33,34,35,36,37,38],io:{in:'null conversation_id + auth()->id()',out:'New row id in chat_conversations'},big:'A conversation is a folder that groups all messages of one chat.',ana:'Opening a new notebook before writing in it.',det:'Only runs for authenticated users AND only after the AI call succeeded. Title = first 50 characters of the user message. user_id is required by the migration.',kh:'បង្កើត conversation ថ្មី បើអត់មាន។',next:'Store the user message.'},
+{id:'storeuser',l:'M2. ChatMessage stores user message',st:'real',from:['controller','message'],file:'AIChatController.php:85–90',code:C.message,hot:[1,2,3,5,6,7,8,9,10],io:{in:'conversation_id + role="user" + message',out:'INSERT INTO chat_messages'},big:'Every user turn becomes a row linked to its conversation.',ana:'Writing your question on a new page of the notebook.',det:'fillable allows conversation_id, role, message. No separate validation of role here — the controller sets it literally.',kh:'រក្សាទុកសារអ្នកប្រើ។',next:'Store the assistant reply.'},
+{id:'storeai',l:'N. ChatMessage stores AI response',st:'real',from:['message','database'],file:'AIChatController.php:92–97',code:C.database,hot:[9,10,11,12,13,14,15,16,17],io:{in:'conversation_id + role="assistant" + $aiResponse',out:'Second INSERT INTO chat_messages'},big:'The AI reply is stored with the same shape as the user message.',ana:'Writing the translator\'s answer on the next page.',det:'This row becomes part of the history sent on the next request. There is no transaction around the 3 writes — a failure between them can leave a half-saved chat.',kh:'រក្សាទុកចម្លើយ AI ទៅ Database។',next:'Laravel returns the JSON response.'},
+{id:'json',l:'O. Laravel returns HTTP JSON',st:'real',from:['database','response'],file:'AIChatController.php:99–104 (or 68–74 for guests)',code:C.response,io:{in:'conversation_id, user_message, ai_response',out:'200 JSON response'},big:'The controller packages the result for the client.',ana:'Putting the answer back in an envelope and handing it to the receptionist.',det:'Guest users get the same JSON shape immediately, with no database writes. RuntimeException is caught earlier and becomes 500 AI_SERVICE_ERROR; InvalidArgumentException becomes 422 INVALID_PROMPT.',kh:'ត្រឡប់ JSON ទៅ client។',next:'The client displays the answer.'},
+{id:'display',l:'P. React displays the answer',st:'missing',from:['response','display'],file:'Frontend source (not in this repo)',code:'// No React component exists in this repository.\n// Expected client work: read response.ai_response and render it.\n// Route for history: GET /api/ai/conversations\n// Single chat: GET /api/ai/conversations/{id}',io:{in:'{"conversation_id":1,"user_message":"...","ai_response":"..."}',out:'Rendered chat bubble'},big:'The final mile: JSON becomes visible text for the human.',ana:'The receptionist hands the written answer back to you.',det:'History endpoints exist: index() paginates 10 conversations with messages count; show() loads one conversation with messages. Both return empty data for guests. ConversationResource serializes messages via whenLoaded (ChatMessageResource is defined but unused).',kh:'Client បង្ហាញចម្លើយ AI។ គ្មានកូដ frontend នៅទីនេះទេ។',next:'End of one request cycle.',mist:'Do not credit this repo with a React UI — only the API lives here.'}
+];
+const nodeInfo={
+react:{code:'// Not present in this repository',note:'Only Laravel package.json (Vite, Axios) exists. Client is external.'},
+auth:{code:C.auth,note:'Not applied to AI routes; the 401 JSON handler is unused for /api/ai/chat.'},
+display:{code:'// Not present in this repository',note:'No React component found. .jsx/.tsx search returned zero files.'},
+handler:{code:C.handler,note:'Custom 401 JSON exists but AI routes never trigger AuthenticationException.'},
+resources:{code:C.resources,note:'Defined but not wired: ChatMessageResource is unused; last_message has no source.'}
+};
+const $=id=>document.getElementById(id);
+let cur=0,timer=null,particleRAF=null,speed=1,modalNode=null;
+function nodeById(id){return N.find(n=>n.id===id)}
+function drawNodes(){const g=$('nodes');g.innerHTML='';N.forEach(n=>{const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','node clickable'+(n.missing?' missing':n.partial?' partial':''));el.setAttribute('data-id',n.id);el.innerHTML='<rect x="'+n.x+'" y="'+n.y+'" width="180" height="62" rx="8"/><text x="'+(n.x+90)+'" y="'+(n.y+26)+'">'+n.t+'</text><text class="small" x="'+(n.x+90)+'" y="'+(n.y+45)+'">'+n.s+'</text>';el.onclick=()=>showNode(n.id);g.appendChild(el)})}
+function pathBetween(aId,bId){const a=nodeById(aId),b=nodeById(bId);if(!a||!b)return '';const aw=180,ah=62;let x1,y1,x2,y2;const acx=a.x+aw/2,acy=a.y+ah/2,bcx=b.x+aw/2,bcy=b.y+ah/2;
+if(Math.abs(acy-bcy)<40&&Math.abs(acx-bcx)>aw/2){if(bcx>acx){x1=a.x+aw;x2=b.x;y1=acy;y2=bcy}else{x1=a.x;x2=b.x+aw;y1=acy;y2=bcy}const m=(x1+x2)/2;return'M '+x1+' '+y1+' C '+m+' '+y1+','+m+' '+y2+','+x2+' '+y2}
+if(bcy>acy){x1=acx;x2=bcx;y1=a.y+ah;y2=b.y;const m=(y1+y2)/2;return'M '+x1+' '+y1+' C '+x1+' '+m+','+x2+' '+m+','+x2+' '+y2}
+if(bcy<acy){x1=acx;x2=bcx;y1=a.y;y2=b.y+ah;const m=(y1+y2)/2;return'M '+x1+' '+y1+' C '+x1+' '+m+','+x2+' '+m+','+x2+' '+y2}
+return'M '+acx+' '+acy+' L '+bcx+' '+bcy}
+function animateParticle(){const p=$('activePath'),dot=$('particle');if(!p.getAttribute('d'))return;const len=p.getTotalLength();if(particleRAF)cancelAnimationFrame(particleRAF);const dur=1100/speed,start=performance.now();function frame(t){const k=Math.min(1,(t-start)/dur),pt=p.getPointAtLength(k*len);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);if(k<1)particleRAF=requestAnimationFrame(frame)}particleRAF=requestAnimationFrame(frame)}
+function renderCode(code,hot){const lines=code.split('\n');$('code').innerHTML=lines.map((l,i)=>'<span class="code-line '+((hot||[]).includes(i+1)?'hot':'')+'"><span class="ln">'+(i+1)+'</span>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>').join('')}
+function render(s){const step=S[s];document.querySelectorAll('.node').forEach(el=>{const id=el.getAttribute('data-id');el.classList.remove('active','done');if(N.find(n=>n.id===id)&&N.find(n=>n.id===id).missing){}if(step.from.includes(id))el.classList.add('active');else if(S.slice(0,s).some(x=>x.from.includes(id)))el.classList.add('done')});
+$('file').textContent=step.file;$('stepTitle').textContent=step.l;$('counter').textContent='Step '+(s+1)+' / '+S.length;$('bar').style.width=((s+1)/S.length*100)+'%';
+renderCode(step.code,step.hot);
+$('explain').innerHTML='<h4>1. Big Picture</h4><p>'+step.big+'</p><h4>2. Analogy</h4><p>'+step.ana+'</p><h4>3. Actual Code</h4><p>'+step.file+'</p><h4>4. Detailed Explanation</h4><p>'+step.det+'</p><h4>5. Input / Output</h4><p>'+step.io.in+'<br>→ '+step.io.out+'</p><h4>6. Connection to Next</h4><p>'+step.next+'</p><h4>7. Common Mistakes</h4><p>'+step.mist+'</p><h4>ខ្មែរ</h4><p class="khmer">'+step.kh+'</p>';
+$('reqJson').textContent=step.io.in;$('resJson').textContent=step.io.out;
+const d=pathBetween(step.from[0],step.from[1]);$('activePath').setAttribute('d',d);animateParticle()}
+function showNode(id){const n=nodeById(id);if(!n)return;modalNode=id;const info=nodeInfo[id];const code=info?info.code:(C[id]||('// '+n.t+'\n// '+n.s));const note=info?info.note:('Component: '+n.t+'. See the Code Panel during its step for the exact source.');$('modalBody').innerHTML='<h2 style="color:var(--cyan)">'+n.t+' <span class="badge '+(n.missing?'b-missing':n.partial?'b-partial':'b-real')+'">'+(n.missing?'MISSING':n.partial?'PARTIAL':'REAL')+'</span></h2><p>'+note+'</p><pre>'+code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>';$('modal').classList.add('show')}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render(cur)}
+function startTimer(){timer=setInterval(()=>{if(cur>=S.length-1){pause();$('status').textContent='Finished';return}go(cur+1)},2400/speed)}
+function play(){if(timer){clearInterval(timer);timer=null}if(cur>=S.length-1){go(0)}else{go(cur+1)}$('status').textContent='Playing';startTimer()}
+function pause(){if(timer){clearInterval(timer);timer=null}$('status').textContent='Paused'}
+$('play').onclick=play;$('pause').onclick=pause;$('next').onclick=()=>{pause();go(cur+1)};$('prev').onclick=()=>{pause();go(cur-1)};$('reset').onclick=()=>{pause();go(0)};$('speed').onchange=e=>{speed=parseFloat(e.target.value);if(timer){clearInterval(timer);startTimer()}};$('close').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pause();go(cur+1)}if(e.key==='ArrowLeft'){pause();go(cur-1)}if(e.key===' '){e.preventDefault();timer?pause():play()}});
+drawNodes();go(0);
+</script>
+</body>
+</html>

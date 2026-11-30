@@ -1,9 +1,10 @@
 
 <?php
 
-use App\Http\Controllers\Api\CategoryController;
-use App\Http\Controllers\Api\DestinationController;
-use App\Http\Controllers\Api\ProvinceController;
+use App\Http\Controllers\API\AIChatController;
+use App\Http\Controllers\API\TripController;
+use App\Http\Controllers\HotelController;
+use App\Http\Controllers\RestaurantController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -11,67 +12,69 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
 
-Route::post('/register', [AuthController::class, 'register']);
+/*
+ |--------------------------------------------------------------------------
+ | API Routes
+ |--------------------------------------------------------------------------
+ |
+ | Here is where you can register API routes for your application. These
+ | routes are loaded by the RouteServiceProvider and all of them will
+ | be assigned to the "api" middleware group. Make something great!
+ */
 
-Route::post('/login', [AuthController::class, 'login'])->name('login');
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout']);
-
-    Route::get('/user', function (Request $request) {
-        return response()->json($request->user());
-    });
-
-    Route::apiResource('destinations', DestinationController::class);
+/*
+ |--------------------------------------------------------------------------
+ | Authenticated User
+ |--------------------------------------------------------------------------
+ */
+Route::get('/user', function (Request $request) {
+    return $request->user();
 });
 
-Route::middleware('auth:sanctum')->group(function () {
-
-    Route::get('/users', [UserController::class, 'index']);
-
-    Route::get('/users/{id}', [UserController::class, 'show']);
-
-    Route::post('/users', [UserController::class, 'store']);
-
-    Route::put('/users/{id}', [UserController::class, 'update']);
-
-    Route::delete('/users/{id}', [UserController::class, 'destroy']);
-
-    Route::get('/user', function (Request $request) {
-        return response()->json($request->user());
-    });
-
-    Route::put('/user/profile', [UserController::class, 'updateProfile']);
+/*
+ |--------------------------------------------------------------------------
+ | AI Chat Endpoints
+ |--------------------------------------------------------------------------
+ */
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::post('/ai/chat', [AIChatController::class, 'store']);
+    Route::get('/ai/conversations', [AIChatController::class, 'index']);
+    Route::get('/ai/conversations/{id}', [AIChatController::class, 'show']);
+    Route::post('/ai/trip-planner', [TripController::class, 'store']);
 });
 
+/*
+ |--------------------------------------------------------------------------
+ | Hotel Endpoints
+ |--------------------------------------------------------------------------
+ */
+// Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/hotels', [HotelController::class, 'index']);
+    Route::post('/hotels', [HotelController::class, 'store']);
+    Route::get('/hotels/{id}', [HotelController::class, 'show']);
+    Route::put('/hotels/{id}', [HotelController::class, 'update']);
+    Route::delete('/hotels/{id}', [HotelController::class, 'destroy']);
+// });
 
+/*
+ |--------------------------------------------------------------------------
+ | Restaurant Endpoints
+ |--------------------------------------------------------------------------
+ */
+// Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/restaurants', [RestaurantController::class, 'index']);
+    Route::post('/restaurants', [RestaurantController::class, 'store']);
+    Route::get('/restaurants/{id}', [RestaurantController::class, 'show']);
+    Route::put('/restaurants/{id}', [RestaurantController::class, 'update']);
+    Route::delete('/restaurants/{id}', [RestaurantController::class, 'destroy']);
+// });
+
+/*
+|--------------------------------------------------------------------------
+| Trip Endpoints
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/favorites', [FavoriteController::class, 'index']);
-    Route::post('/favorites', [FavoriteController::class, 'store']);
-    Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy']);
+    Route::get('/trips', [TripController::class, 'index']);
+    Route::get('/trips/{id}', [TripController::class, 'show']);
 });
-
-
-
-Route::get('/reviews', [ReviewController::class, 'index']);
-Route::get('/reviews/{id}', [ReviewController::class, 'show']);
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/destinations/{id}/reviews', [ReviewController::class, 'store']);
-    Route::put('/reviews/{id}', [ReviewController::class, 'update']);
-    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy']);
-});
-
-// Provinces
-Route::get('/provinces', [ProvinceController::class, 'index']);
-Route::get('/provinces/{province}', [ProvinceController::class, 'show']);
-
-// Categories
-Route::get('/categories', [CategoryController::class, 'index']);
-
-// Destinations
-Route::get('/destinations', [DestinationController::class, 'index']);
-Route::post('/destinations', [DestinationController::class, 'store']);
-Route::get('/destinations/{destination}', [DestinationController::class, 'show']);
-Route::put('/destinations/{destination}', [DestinationController::class, 'update']);
-Route::delete('/destinations/{destination}', [DestinationController::class, 'destroy']);
