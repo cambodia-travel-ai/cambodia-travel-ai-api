@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('provinces')) {
+            return;
+        }
+
         Schema::create('provinces', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -22,8 +26,5 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    public function down(): void
-    {
-        Schema::dropIfExists('provinces');
-    }
+    public function down(): void {}
 };

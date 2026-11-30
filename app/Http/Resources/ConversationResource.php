@@ -10,11 +10,30 @@ class ConversationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'title' => $this->title,
-            'last_message' => $this->last_message ?? null,
-            'updated_at' => $this->updated_at->toISOString(),
-            'messages' => $this->whenLoaded('messages'),
+            'last_message' => $this->when(
+                $this->relationLoaded('lastMessage') || $this->relationLoaded('messages'),
+                function () {
+                    $message = $this->relationLoaded('lastMessage')
+                        ? $this->lastMessage
+                        : $this->messages->last();
+
+                    if (! $message) {
+                        return null;
+                    }
+
+                    return [
+                        'role' => $message->role,
+                        'message' => $message->message,
+                        'created_at' => $message->created_at?->toISOString(),
+                    ];
+                }
+            ),
+            'messages_count' => $this->whenCounted('messages'),
+            'updated_at' => $this->updated_at?->toISOString(),
+            'messages' => $this->whenLoaded('messages', function () {
+                return ChatMessageResource::collection($this->messages);
+            }),
         ];
     }
 

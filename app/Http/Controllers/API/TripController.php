@@ -1,11 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\API;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TripPlannerRequest;
-use App\Http\Resources\TripDestinationResource;
-use App\Http\Resources\TripDayResource;
 use App\Http\Resources\TripResource;
 use App\Models\Trip;
 use App\Services\AI\TripPlannerService;
@@ -44,7 +42,7 @@ class TripController extends Controller
                 'message' => 'Trip itinerary generated successfully.',
             ], 201);
         } catch (InvalidArgumentException $e) {
-            Log::warning('Trip planner validation error: ' . $e->getMessage());
+            Log::warning('Trip planner validation error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -52,7 +50,7 @@ class TripController extends Controller
                 'code' => 'TRIP_PLANNER_ERROR',
             ], 422);
         } catch (RuntimeException $e) {
-            Log::error('AI provider failure: ' . $e->getMessage());
+            Log::error('AI provider failure: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -60,7 +58,7 @@ class TripController extends Controller
                 'code' => 'AI_SERVICE_ERROR',
             ], 502);
         } catch (\Throwable $e) {
-            Log::error('Unexpected trip planner error: ' . $e->getMessage());
+            Log::error('Unexpected trip planner error: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -98,7 +96,7 @@ class TripController extends Controller
     {
         $trip = Trip::where('user_id', auth()->id())
             ->with(['tripDays.tripDestinations.destination.province'])
-            ->firstOrFail();
+            ->findOrFail($id);
 
         return response()->json([
             'success' => true,

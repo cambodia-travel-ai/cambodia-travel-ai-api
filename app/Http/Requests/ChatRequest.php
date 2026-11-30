@@ -18,17 +18,18 @@ class ChatRequest extends FormRequest
             'message' => ['required', 'string', 'min:1', 'max:1000'],
         ];
 
-        if ($this->conversation_id) {
-            $userId = auth()->check() ? auth()->id() : null;
+        if (! auth()->check()) {
+            if ($this->filled('conversation_id')) {
+                $rules['conversation_id'] = ['prohibited'];
+            }
+
+            return $rules;
+        }
+
+        if ($this->filled('conversation_id')) {
             $rules['conversation_id'] = [
                 'required',
-                Rule::exists('chat_conversations', 'id')->where(function ($query) use ($userId) {
-                    if ($userId) {
-                        $query->where('user_id', $userId);
-                    } else {
-                        $query->whereNull('user_id');
-                    }
-                }),
+                Rule::exists('chat_conversations', 'id')->where('user_id', auth()->id()),
             ];
         }
 
@@ -43,6 +44,7 @@ class ChatRequest extends FormRequest
             'message.min' => 'The message must be at least 1 character.',
             'message.max' => 'The message must not be greater than 1000 characters.',
             'conversation_id.exists' => 'The conversation does not exist or does not belong to you.',
+            'conversation_id.prohibited' => 'Guests cannot continue a saved conversation.',
         ];
     }
 }

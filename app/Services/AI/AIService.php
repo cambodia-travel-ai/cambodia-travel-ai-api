@@ -2,30 +2,31 @@
 
 namespace App\Services\AI;
 
-use App\Services\AI\GeminiService;
-use Illuminate\Container\Attribute\InjectionName;
+use RuntimeException;
 
 class AIService
 {
-    protected GeminiService $gemini;
-
-    public function __construct()
-    {
-        $this->gemini = new GeminiService();
-    }
-
     public function generateText(
         string $prompt,
         ?string $systemInstruction = null,
         array $history = []
     ): string {
-        return $this->gemini->generateText($prompt, $systemInstruction, $history);
+        return $this->provider()->generateText($prompt, $systemInstruction, $history);
     }
 
     public function availableProviders(): array
     {
-        return [
-            'gemini' => config('ai.provider', 'gemini'),
-        ];
+        return ['gemini'];
+    }
+
+    protected function provider(): GeminiService
+    {
+        $provider = config('ai.provider', 'gemini');
+
+        if ($provider !== 'gemini') {
+            throw new RuntimeException("AI provider [{$provider}] is not supported.");
+        }
+
+        return new GeminiService;
     }
 }

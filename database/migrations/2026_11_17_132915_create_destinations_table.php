@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('destinations')) {
+            return;
+        }
+
         Schema::create('destinations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('province_id')->constrained('provinces')->cascadeOnDelete();
@@ -28,8 +32,5 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    public function down(): void
-    {
-        Schema::dropIfExists('destinations');
-    }
+    public function down(): void {}
 };

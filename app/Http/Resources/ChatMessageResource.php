@@ -12,7 +12,7 @@ class ChatMessageResource extends JsonResource
             'id' => $this->id,
             'role' => $this->role,
             'message' => $this->message,
-            'created_at' => $this->created_at->toISOString(),
+            'created_at' => $this->created_at?->toISOString(),
         ];
     }
 

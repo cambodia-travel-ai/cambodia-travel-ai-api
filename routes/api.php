@@ -1,15 +1,17 @@
 
 <?php
 
+use App\Http\Controllers\Api\AIChatController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\ProvinceController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\TripController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 
@@ -44,14 +46,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/user/profile', [UserController::class, 'updateProfile']);
 });
 
-
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/favorites', [FavoriteController::class, 'index']);
     Route::post('/favorites', [FavoriteController::class, 'store']);
     Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy']);
 });
-
-
 
 Route::get('/reviews', [ReviewController::class, 'index']);
 Route::get('/reviews/{id}', [ReviewController::class, 'show']);
@@ -75,3 +74,16 @@ Route::post('/destinations', [DestinationController::class, 'store']);
 Route::get('/destinations/{destination}', [DestinationController::class, 'show']);
 Route::put('/destinations/{destination}', [DestinationController::class, 'update']);
 Route::delete('/destinations/{destination}', [DestinationController::class, 'destroy']);
+
+// AI chat (public, rate limited; conversation history is only available to authenticated users)
+Route::middleware('throttle:60,1')->group(function () {
+    Route::post('/ai/chat', [AIChatController::class, 'store']);
+    Route::get('/ai/conversations', [AIChatController::class, 'index']);
+    Route::get('/ai/conversations/{id}', [AIChatController::class, 'show']);
+    Route::post('/ai/trip-planner', [TripController::class, 'store'])->middleware('auth:sanctum');
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/trips', [TripController::class, 'index']);
+    Route::get('/trips/{id}', [TripController::class, 'show']);
+});

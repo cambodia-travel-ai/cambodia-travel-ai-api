@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChatRequest;
@@ -9,122 +9,109 @@ use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Services\AI\AIService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
 
 class AIChatController extends Controller
 {
     protected AIService $ai;
 
-    public function __construct()
+    public function __construct(AIService $ai)
     {
-        $this->ai = new AIService();
+        $this->ai = $ai;
     }
 
-    /**
-     * Send a message to the AI assistant.
-     *
-     * POST /api/ai/chat
-     *
-     * @param ChatRequest $request
-     * @return JsonResponse
-     */
     public function store(ChatRequest $request): JsonResponse
     {
         $validated = $request->validated();
-
         $conversationId = $validated['conversation_id'] ?? null;
         $isAuthenticated = auth()->check();
-
-        // Retrieve previous conversation messages ONLY if authenticated
         $history = [];
+
         if ($isAuthenticated && $conversationId !== null) {
             $conversation = ChatConversation::where('id', $conversationId)
                 ->where('user_id', auth()->id())
-                ->with('messages')
-                ->first();
+                ->with(['messages' => fn ($query) => $query->reorder('id', 'desc')->limit(20)])
+                ->firstOrFail();
 
-            if ($conversation) {
-                foreach ($conversation->messages as $msg) {
-                    $history[] = [
-                        'role' => $msg['role'],
-                        'message' => $msg['message'],
-                    ];
-                }
-            }
+            $history = $conversation->messages
+                ->reverse()
+                ->map(fn (ChatMessage $message) => [
+                    'role' => $message->role,
+                    'message' => $message->message,
+                ])
+                ->all();
         }
 
-        // Add the current user message to history
-        // (history contains previous messages only; current prompt passed separately)
-
         try {
-            // Send the prompt and conversation history to AI
             $aiResponse = $this->ai->generateText(
                 $validated['message'],
-                null, // System instruction is internal, not user-overridable
-                array_map(fn($m) => ['role' => $m['role'], 'message' => $m['message']], $history)
+                'You are Cambodia Travel AI, a helpful assistant for tourists visiting Cambodia. Answer in the same language as the user and give practical, accurate travel advice.',
+                $history
             );
 
-            // Without authentication, skip DB storage and return immediately
             if (! $isAuthenticated) {
                 return response()->json([
-                    'conversation_id' => $conversationId,
+                    'conversation_id' => null,
                     'user_message' => $validated['message'],
                     'ai_response' => $aiResponse,
                 ]);
             }
 
-            // Create conversation if needed (authenticated only)
-            if ($conversationId === null) {
-                $conversation = ChatConversation::create([
-                    'user_id' => auth()->id(),
-                    'title' => Str::limit($validated['message'], 50),
+            DB::transaction(function () use (&$conversationId, $validated, $aiResponse) {
+                if ($conversationId === null) {
+                    $conversation = ChatConversation::create([
+                        'user_id' => auth()->id(),
+                        'title' => Str::limit($validated['message'], 50),
+                    ]);
+
+                    $conversationId = $conversation->id;
+                }
+
+                ChatMessage::create([
+                    'conversation_id' => $conversationId,
+                    'role' => 'user',
+                    'message' => $validated['message'],
                 ]);
-                $conversationId = $conversation->id;
-            }
 
-            // Store the user message (authenticated only)
-            ChatMessage::create([
-                'conversation_id' => $conversationId,
-                'role' => 'user',
-                'message' => $validated['message'],
-            ]);
+                ChatMessage::create([
+                    'conversation_id' => $conversationId,
+                    'role' => 'assistant',
+                    'message' => $aiResponse,
+                ]);
+            });
 
-            // Store the AI response (authenticated only)
-            ChatMessage::create([
-                'conversation_id' => $conversationId,
-                'role' => 'assistant',
-                'message' => $aiResponse,
-            ]);
-
-            // Return conversation ID, user message, and AI response
             return response()->json([
                 'conversation_id' => $conversationId,
                 'user_message' => $validated['message'],
                 'ai_response' => $aiResponse,
             ]);
-        } catch (\RuntimeException $e) {
-            // Handle Gemini API failures gracefully
-            \Log::error('Gemini AI error: ' . $e->getMessage());
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+                'code' => 'INVALID_PROMPT',
+            ], 422);
+        } catch (RuntimeException $e) {
+            Log::error('AI chat service failure: '.get_class($e));
 
             return response()->json([
                 'error' => 'Unable to generate AI response at this time. Please try again.',
                 'code' => 'AI_SERVICE_ERROR',
             ], 500);
-        } catch (\InvalidArgumentException $e) {
+        } catch (Throwable $e) {
+            Log::error('AI chat failure: '.get_class($e));
+
             return response()->json([
-                'error' => $e->getMessage(),
-                'code' => 'INVALID_PROMPT',
-            ], 422);
+                'error' => 'Unable to complete the chat request. Please try again.',
+                'code' => 'CHAT_ERROR',
+            ], 500);
         }
     }
 
-    /**
-     * Get the authenticated user's conversations.
-     *
-     * GET /api/ai/conversations
-     *
-     * @return JsonResponse
-     */
     public function index(): JsonResponse
     {
         if (! auth()->check()) {
@@ -135,6 +122,7 @@ class AIChatController extends Controller
 
         $conversations = ChatConversation::where('user_id', auth()->id())
             ->withCount('messages')
+            ->with('lastMessage')
             ->latest('updated_at')
             ->paginate(10);
 
@@ -143,14 +131,6 @@ class AIChatController extends Controller
         ]);
     }
 
-    /**
-     * Get one conversation with its messages.
-     *
-     * GET /api/ai/conversations/{id}
-     *
-     * @param int $id
-     * @return JsonResponse
-     */
     public function show($id): JsonResponse
     {
         if (! auth()->check()) {
