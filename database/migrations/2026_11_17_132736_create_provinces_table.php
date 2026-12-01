@@ -17,8 +17,10 @@ return new class extends Migration
 
         Schema::create('provinces', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('name_en');
+            $table->string('name_km');
             $table->text('description')->nullable();
+            $table->text('image_url')->nullable();
             $table->timestamps();
         });
     }
