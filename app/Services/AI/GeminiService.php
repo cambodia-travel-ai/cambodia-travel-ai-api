@@ -57,6 +57,7 @@ class GeminiService
                     'x-goog-api-key' => $this->apiKey,
                     'Content-Type' => 'application/json',
                 ])
+                    ->withoutVerifying()
                     ->timeout($this->timeout)
                     ->post(
                         "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent",
